@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  asset-api:
+    build:
+      context: ./rest-api
+      dockerfile: Dockerfile
+    container_name: asset-api
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - MSP_ID=Org1MSP
+      - CHANNEL_NAME=mychannel
+      - CHAINCODE_NAME=basic
+      - PEER_ENDPOINT=peer0.org1.example.com:7051
+      - GATEWAY_PEER=peer0.org1.example.com
+      # Paths inside the container after volume mount below
+      - CRYPTO_PATH=/crypto/org1.example.com
+      - CERT_PATH=/crypto/org1.example.com/users/User1@org1.example.com/msp/signcerts/cert.pem
+      - KEY_PATH=/crypto/org1.example.com/users/User1@org1.example.com/msp/keystore/
+      - TLS_CERT_PATH=/crypto/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt
+    volumes:
+      # Mount the Fabric test-network crypto material into the container
+      # Adjust the host path to where your fabric-samples folder lives
+      - ${FABRIC_CRYPTO_PATH:-../fabric-samples/test-network/organizations/peerOrganizations}:/crypto
+    networks:
+      - fabric_test
+
+networks:
+  fabric_test:
+    external: true
+    name: fabric_test
